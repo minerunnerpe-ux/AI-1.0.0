@@ -2,10 +2,6 @@
 setlocal
 cd /d "%~dp0"
 title AI-1.0.0 Installer
-echo ============================================
-echo   AI-1.0.0 - offline personal AI installer
-echo ============================================
-echo.
 set "PY="
 py -3 -c "import sys" >nul 2>nul && set "PY=py -3"
 if not defined PY (
@@ -23,14 +19,12 @@ if not exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" (
     if defined NEEDS_BOOT if "%NEEDS_BOOT%"=="0" set "NEEDS_BOOT=1"
 )
 if "%NEEDS_BOOT%"=="1" (
-    echo Missing Python and/or Ollama. Downloading and installing them now.
-    echo No browser needed - this window handles everything, it just takes a while.
-    echo.
+    echo Fetching Python and Ollama automatically - no browser needed.
+    echo The setup wizard will open in a moment.
     powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0bootstrap.ps1"
     if errorlevel 1 (
         echo.
         echo Automatic setup failed ^(check your internet connection^).
-        echo You can also install Python and Ollama manually, then run this again.
         pause
         exit /b 1
     )
@@ -51,20 +45,21 @@ if not defined PY (
     pause
     exit /b 1
 )
-echo Found Python: %PY%
-echo.
+set "PYW=%PY:python.exe=pythonw.exe%"
+if exist "%PYW%" (
+    start "" "%PYW%" "%~dp0wizard.py"
+    exit /b 0
+)
+%PY% -c "import tkinter" >nul 2>nul
+if not errorlevel 1 (
+    start "" "%PY%" "%~dp0wizard.py"
+    exit /b 0
+)
+echo Opening the console installer instead ^(tkinter is missing^).
 %PY% setup_windows.py --register --launch
 if errorlevel 1 (
     echo.
     echo Installation hit a problem. Read the messages above,
     echo then run this file again after fixing them.
-    pause
-    exit /b 1
 )
-echo.
-echo ============================================
-echo   All set! The assistant is now running
-echo   silently and will start on every login.
-echo   Read MANUAL.pdf for the full guide.
-echo ============================================
 pause

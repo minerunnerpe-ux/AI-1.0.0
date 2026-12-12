@@ -15,16 +15,23 @@ abilities when you ask for something it cannot do yet.
 INSTALL.bat
 ```
 
-That single click is the entire setup. If Python or Ollama are missing, the
-installer downloads and installs both silently by itself — no browser, no
-accounts, nothing else to click (you only need internet for these one-time
-downloads). It then creates the virtualenv, installs every dependency, downloads
-the right local model for your hardware, registers silent autostart, and
-launches the assistant. After that the assistant is completely offline. The
-folder already contains this guide as **MANUAL.pdf**.
+A setup wizard window opens. Click **INSTALL EVERYTHING** — that single button
+does all of it: if Python or Ollama are missing, the wizard's bootstrap fetches
+and installs both silently (no browser, no accounts; you only need internet for
+these one-time downloads); then it creates the private environment, installs
+every package, downloads the right local model for your hardware, and
+health-checks every subsystem, showing live progress and a log the whole time.
 
-2. To start it by hand any day, double-click **START_ASSISTANT.bat** — it runs
-   silently with no console window.
+2. Three more clicks in the same window, all optional:
+   - **ALLOW AUTOSTART RIGHT AWAY** — it wakes silently with Windows.
+   - **CREATE LAUNCHER PROGRAM** — installs an "AI-1.0.0 Assistant" launcher on
+     your Desktop and in the Start Menu, like a game launcher; double-click it
+     any time to bring the assistant up.
+   - **LAUNCH THE ASSISTANT** — starts it immediately.
+
+After that the assistant is completely offline. The folder already contains
+this guide as **MANUAL.pdf**. To start it later by hand, use the Desktop
+launcher or double-click **START_ASSISTANT.bat**.
 
 ## The HUD
 
