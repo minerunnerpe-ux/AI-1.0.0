@@ -10,11 +10,19 @@ See **[MANUAL.md](MANUAL.md)** for the full user manual (or render it with
 
 ## Quick start (Windows)
 
+1. Install [Python 3.11+](https://www.python.org/downloads/) and
+   [Ollama](https://ollama.com/download) (the installer links to both if missing).
+2. Download the ZIP (Code → Download ZIP), unzip, then double-click
+   **`INSTALL.bat`** — venv, dependencies, the right local model, silent autostart,
+   and launch, all in one click. **`MANUAL.pdf`** is inside the same folder.
+3. Later, start it with **`START_ASSISTANT.bat`**.
+
+Command-line equivalent:
+
 ```bat
 git clone https://github.com/minerunnerpe-ux/AI-1.0.0.git
 cd AI-1.0.0
-python setup_windows.py --register
-.venv\Scripts\python main.py
+python setup_windows.py --register --launch
 ```
 
 Requires Python 3.11+ and [Ollama](https://ollama.com/download). On other systems

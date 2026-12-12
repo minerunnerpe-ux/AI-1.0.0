@@ -9,24 +9,22 @@ abilities when you ask for something it cannot do yet.
 ## Quick start (Windows)
 
 1. Install [Python 3.11+](https://www.python.org/downloads/) (tick "Add to PATH") and
-   [Ollama](https://ollama.com/download).
-2. In this folder, run:
+   [Ollama](https://ollama.com/download). If either is missing when you run the
+   installer, it tells you and offers to open the download page.
+2. Download this folder (green Code button → Download ZIP, then unzip it) and
+   double-click:
 
 ```bat
-python setup_windows.py --register
+INSTALL.bat
 ```
 
-That creates the virtualenv, installs every dependency, downloads the right local
-model for your hardware, and registers silent autostart. After the first setup the
-assistant is completely offline.
+That single click creates the virtualenv, installs every dependency, downloads the
+right local model for your hardware, registers silent autostart, and launches the
+assistant. After the one-time downloads the assistant is completely offline. The
+folder already contains this guide as **MANUAL.pdf**.
 
-3. Run it now (console mode, useful for the first minutes):
-
-```bat
-.venv\Scripts\python main.py
-```
-
-or reboot / double-click nothing at all: the silent service starts on login.
+3. To start it by hand any day, double-click **START_ASSISTANT.bat** — it runs
+   silently with no console window.
 
 ## First conversation
 
@@ -55,7 +53,8 @@ or reboot / double-click nothing at all: the silent service starts on login.
 ## Silent service mode
 
 `service.pyw` runs with no console window, starts `ollama serve` hidden if needed,
-and logs everything to `data/assistant.log`. Register or remove autostart anytime:
+and logs everything to `data/assistant.log`. `START_ASSISTANT.bat` launches it on
+demand; register or remove autostart anytime:
 
 ```bat
 python setup_windows.py --register

@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
+import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 VENV_DIR = ROOT / ".venv"
 VBS_NAME = "offline_assistant_service.vbs"
+CREATE_NO_WINDOW = 0x08000000
+PYTHON_PAGE = "https://www.python.org/downloads/"
+OLLAMA_PAGE = "https://ollama.com/download"
 
 
 def fail(message: str) -> int:
@@ -21,6 +26,28 @@ def fail(message: str) -> int:
 def venv_python() -> Path:
     scripts = "Scripts" if os.name == "nt" else "bin"
     return VENV_DIR / scripts / ("python.exe" if os.name == "nt" else "python")
+
+
+def check_python() -> int:
+    required = (3, 11)
+    if sys.version_info[:2] < required:
+        return fail(
+            f"Python {'.'.join(map(str, required))}+ is required; "
+            f"you are running {sys.version.split()[0]}"
+        )
+    return 0
+
+
+def check_ollama() -> bool:
+    if shutil.which("ollama"):
+        return True
+    print("[setup] Ollama was not found; the assistant still installs fine.")
+    print(f"[setup] Install it from {OLLAMA_PAGE} and run: ollama pull qwen2.5-coder:3b")
+    if sys.stdin.isatty() and input(
+        "[setup] Open the Ollama download page now? [Y/n] "
+    ).strip().lower() in {"", "y", "yes"}:
+        webbrowser.open(OLLAMA_PAGE)
+    return False
 
 
 def create_venv() -> int:
@@ -43,7 +70,7 @@ def install_dependencies() -> int:
 
 
 def ensure_ollama_model(skip: bool) -> int:
-    if skip:
+    if skip or not check_ollama():
         return 0
     sys.path.insert(0, str(ROOT))
     from config import get_config
@@ -100,17 +127,37 @@ def service_status() -> int:
     return 0
 
 
+def launch_service() -> int:
+    python = venv_python()
+    if os.name == "nt":
+        python = python.with_name("pythonw.exe")
+    kwargs: dict[str, object] = {"creationflags": CREATE_NO_WINDOW} if os.name == "nt" else {}
+    subprocess.Popen(
+        [str(python), str(ROOT / "service.pyw")],
+        cwd=str(ROOT),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        **kwargs,
+    )
+    print("[setup] assistant launched in silent mode; it is listening for its name")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Set up the offline assistant on Windows")
     parser.add_argument("--register", action="store_true", help="also register silent autostart")
     parser.add_argument("--unregister", action="store_true", help="remove the autostart entry")
     parser.add_argument("--status", action="store_true", help="show setup status only")
+    parser.add_argument("--launch", action="store_true", help="start the silent service when done")
     parser.add_argument("--skip-model", action="store_true", help="do not run 'ollama pull'")
     args = parser.parse_args()
     if args.unregister:
         return unregister_service()
     if args.status:
         return service_status()
+    if check_python() != 0:
+        print(f"[setup] install Python from {PYTHON_PAGE} and run this again")
+        return 1
     for step in (create_venv, install_dependencies):
         code = step()
         if code != 0:
@@ -120,7 +167,9 @@ def main() -> int:
         print("[setup] model pull failed; the assistant will tell you the exact command later")
     if args.register:
         register_service()
-    print("[setup] done. Start now with: .venv\\Scripts\\python main.py")
+    if args.launch:
+        launch_service()
+    print("[setup] done. Read MANUAL.pdf for everything else.")
     return 0
 
 
