@@ -11,12 +11,16 @@ See **[MANUAL.md](MANUAL.md)** for the full user manual (or render it with
 ## Quick start (Windows)
 
 1. Download the ZIP (Code → Download ZIP), unzip.
-2. Double-click **`INSTALL.bat`**. That's the whole setup: if Python or Ollama
-   are missing, it downloads and installs both silently by itself — no browser,
-   no accounts, no other steps. It then creates the venv, installs every
-   dependency, pulls the right local model, registers silent autostart, and
-   launches the HUD. **`MANUAL.pdf`** is inside the same folder.
-3. Later, start it with **`START_ASSISTANT.bat`**.
+2. Double-click **`INSTALL.bat`**. A setup wizard window opens — click
+   **INSTALL EVERYTHING** and it handles it all: silently fetching Python and
+   Ollama if missing, creating the private environment, installing every
+   package, downloading the right reasoning model, and health-checking all
+   subsystems, with a live progress bar and log. No browser, no accounts.
+3. In the same window, one click each: **ALLOW AUTOSTART RIGHT AWAY** (it wakes
+   with Windows, silently), **CREATE LAUNCHER PROGRAM** (puts an "AI-1.0.0
+   Assistant" launcher on your Desktop and Start Menu, like a game launcher),
+   and **LAUNCH THE ASSISTANT**. **`MANUAL.pdf`** is inside the same folder.
+4. Later, start it with the Desktop launcher or **`START_ASSISTANT.bat`**.
 
 A futuristic J.A.R.V.I.S.-style window opens: a live arc-reactor core that
 pulses with your voice, rotating rings, mood/energy panel, conversation log,
@@ -31,7 +35,7 @@ python setup_windows.py --register --launch
 ```
 
 Python 3.11+ and [Ollama](https://ollama.com/download) are fetched automatically
-by `INSTALL.bat` when missing. On other systems use `./install.sh` and
+when missing. On other systems use `./install.sh` and
 `python main.py` — the code is OS-clean where possible.
 
 ## Talk to it

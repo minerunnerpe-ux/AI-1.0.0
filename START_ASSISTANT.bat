@@ -6,7 +6,7 @@ if not exist ".venv\Scripts\pythonw.exe" (
     pause
     exit /b 1
 )
-start "" ".venv\Scripts\pythonw.exe" "service.pyw"
-echo The assistant is starting silently.
-echo Wake it by saying its name (or "hey you" before you name it).
+start "" ".venv\Scripts\pythonw.exe" "main.py"
+echo The assistant is starting - its window opens in a moment.
+echo Talk to it by saying its name (or "hey you" before you name it).
 timeout /t 2 >nul
