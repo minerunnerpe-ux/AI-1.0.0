@@ -1,0 +1,32 @@
+[project]
+name = "offline-assistant"
+version = "0.1.0"
+description = "Fully offline, self-upgrading personal AI assistant"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "logger",
+    "config",
+    "identity",
+    "memory",
+    "attention",
+    "voice_in",
+    "voice_out",
+    "soul",
+    "skills",
+    "brain",
+    "persona",
+    "inner_life",
+    "audit",
+]
+
+[tool.ruff.format]
+quote-style = "double"

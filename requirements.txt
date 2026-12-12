@@ -1,0 +1,4 @@
+numpy
+sounddevice
+piper-tts
+faster-whisper
