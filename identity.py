@@ -150,6 +150,11 @@ class IdentityStore:
         self._save()
         return self._identity
 
+    def set_gender(self, gender: str) -> Identity:
+        self._identity.gender = gender
+        self._save()
+        return self._identity
+
     def _save(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.write_text(json.dumps(asdict(self._identity), indent=2), encoding="utf-8")
