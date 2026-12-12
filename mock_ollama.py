@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import threading
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Any
 
 
 class MockOllama:
@@ -13,7 +15,8 @@ class MockOllama:
     def __init__(self, reply: str, model: str = "stub-model", port: int = 21434) -> None:
         self.reply = reply
         self.model = model
-        self.requests: list[dict[str, object]] = []
+        self.requests: list[dict[str, Any]] = []
+        self.responder: Callable[[dict[str, Any]], str] | None = None
         self._server = HTTPServer(("127.0.0.1", port), self._make_handler())
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
@@ -32,8 +35,9 @@ class MockOllama:
                 length = int(self.headers.get("Content-Length", 0))
                 payload = json.loads(self.rfile.read(length) or b"{}")
                 outer.requests.append(payload)
+                content = outer.responder(payload) if outer.responder else outer.reply
                 body = json.dumps(
-                    {"message": {"role": "assistant", "content": outer.reply}, "done": True}
+                    {"message": {"role": "assistant", "content": content}, "done": True}
                 ).encode("utf-8")
                 self._send(200, body)
 

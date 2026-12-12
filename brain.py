@@ -88,23 +88,28 @@ class OllamaClient:
         names = {str(item.get("name", "")).split(":")[0] for item in payload.get("models", [])}
         return self.model.split(":")[0] in names
 
-    def chat(self, messages: list[dict[str, str]], temperature: float = 0.7) -> str:
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        temperature: float = 0.7,
+        json_mode: bool = True,
+    ) -> str:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "stream": False,
+            "options": {"temperature": temperature},
+        }
+        if json_mode:
+            payload["format"] = "json"
         request = urllib.request.Request(
             f"{self.base_url}/api/chat",
-            data=json.dumps(
-                {
-                    "model": self.model,
-                    "messages": messages,
-                    "stream": False,
-                    "format": "json",
-                    "options": {"temperature": temperature},
-                }
-            ).encode("utf-8"),
+            data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"},
         )
         with urllib.request.urlopen(request, timeout=self.timeout) as page:
-            payload = json.loads(page.read().decode("utf-8"))
-        return str(payload.get("message", {}).get("content", ""))
+            response = json.loads(page.read().decode("utf-8"))
+        return str(response.get("message", {}).get("content", ""))
 
 
 class Brain:
@@ -145,6 +150,10 @@ class Brain:
             messages.append({"role": "user", "content": note})
         messages.append({"role": "user", "content": user_text})
         return messages
+
+    def generate(self, prompt: str) -> str:
+        """Plain-text generation without JSON mode, used by the skill forge."""
+        return self.client.chat([{"role": "user", "content": prompt}], json_mode=False)
 
     def installed_skills(self) -> list[str]:
         return []

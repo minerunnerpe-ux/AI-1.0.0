@@ -48,7 +48,8 @@ def capture_remember_fact(text: str) -> tuple[str, str] | None:
     match = _REMEMBER_PATTERN.search(text)
     if not match:
         return None
-    return match.group(1).strip().rstrip("."), match.group(2).strip().rstrip(".")
+    key = re.sub(r"^(?:my|our|the|that)\s+", "", match.group(1), flags=re.IGNORECASE)
+    return key.strip().rstrip("."), match.group(2).strip().rstrip(".")
 
 
 def build_system_prompt(
