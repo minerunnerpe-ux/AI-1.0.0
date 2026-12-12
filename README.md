@@ -10,12 +10,17 @@ See **[MANUAL.md](MANUAL.md)** for the full user manual (or render it with
 
 ## Quick start (Windows)
 
-1. Install [Python 3.11+](https://www.python.org/downloads/) and
-   [Ollama](https://ollama.com/download) (the installer links to both if missing).
-2. Download the ZIP (Code → Download ZIP), unzip, then double-click
-   **`INSTALL.bat`** — venv, dependencies, the right local model, silent autostart,
-   and launch, all in one click. **`MANUAL.pdf`** is inside the same folder.
+1. Download the ZIP (Code → Download ZIP), unzip.
+2. Double-click **`INSTALL.bat`**. That's the whole setup: if Python or Ollama
+   are missing, it downloads and installs both silently by itself — no browser,
+   no accounts, no other steps. It then creates the venv, installs every
+   dependency, pulls the right local model, registers silent autostart, and
+   launches the HUD. **`MANUAL.pdf`** is inside the same folder.
 3. Later, start it with **`START_ASSISTANT.bat`**.
+
+A futuristic J.A.R.V.I.S.-style window opens: a live arc-reactor core that
+pulses with your voice, rotating rings, mood/energy panel, conversation log,
+and a text channel — talk or type, both work.
 
 Command-line equivalent:
 
@@ -25,8 +30,9 @@ cd AI-1.0.0
 python setup_windows.py --register --launch
 ```
 
-Requires Python 3.11+ and [Ollama](https://ollama.com/download). On other systems
-use `./install.sh` and `python main.py` — the code is OS-clean where possible.
+Python 3.11+ and [Ollama](https://ollama.com/download) are fetched automatically
+by `INSTALL.bat` when missing. On other systems use `./install.sh` and
+`python main.py` — the code is OS-clean where possible.
 
 ## Talk to it
 

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import queue
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from attention import AttentionState, note_reply, should_respond
@@ -31,6 +33,12 @@ GENDER_WORDS: dict[str, Gender] = {
     "woman": Gender.FEMININE,
 }
 
+EventSink = Callable[[str, str], None]
+
+
+def _silent_sink(kind: str, value: str) -> None:
+    del kind, value
+
 
 @dataclass
 class Runtime:
@@ -45,6 +53,8 @@ class Runtime:
     inner: InnerLife | None = None
     pending_gender: bool = False
     speaker_factory: Callable[[str], VoiceOut] | None = None
+    typed: queue.Queue[str] = field(default_factory=queue.Queue)
+    events: EventSink = _silent_sink
 
     def make_speaker(self, voice: str) -> VoiceOut:
         if self.speaker_factory is None:
@@ -68,9 +78,12 @@ def speak(rt: Runtime, text: str) -> None:
     clean = " ".join(text.split())
     if not clean:
         return
+    rt.events("state", "speaking")
     rt.ear.pause_capture()
     rt.speaker.speak(clean)
     rt.ear.resume_capture()
+    rt.events("assistant", clean)
+    rt.events("state", "listening")
     note_reply(rt.attention)
 
 
@@ -94,8 +107,7 @@ def handle_naming(rt: Runtime, text: str) -> bool:
     identity = rt.identity_store.adopt_name(name, rt.cfg.tier)
     if identity.gender == Gender.UNKNOWN.value:
         rt.pending_gender = True
-        options = " or ".join(["masculine", "feminine"])
-        speak(rt, f"Then call me {identity.display_name}. Should I sound {options}?")
+        speak(rt, f"Then call me {identity.display_name}. Should I sound masculine or feminine?")
     else:
         rt.pending_gender = False
         rt.speaker = rt.make_speaker(identity.voice)
@@ -133,12 +145,13 @@ def capture_facts(rt: Runtime, text: str) -> bool:
     return captured
 
 
-def process_utterance(rt: Runtime, text: str) -> None:
+def process_utterance(rt: Runtime, text: str, *, force: bool = False) -> None:
     _log.info("heard: %s", text)
+    rt.events("user", text)
     if handle_naming(rt, text) or handle_gender_answer(rt, text):
         return
     capture_facts(rt, text)
-    if not should_respond(
+    if not force and not should_respond(
         text,
         rt.ear.wake_words,
         rt.attention,
@@ -147,7 +160,9 @@ def process_utterance(rt: Runtime, text: str) -> None:
     ):
         _log.info("staying quiet (no attention tier matched)")
         return
+    rt.events("state", "thinking")
     mood_changed = rt.soul.observe(text)
+    rt.events("mood", f"{rt.soul.state.mood}|{rt.soul.state.energy:.2f}")
     action = rt.brain.respond(text, executor=_skill_executor(rt))
     speak(rt, action.speech or "Something went wrong in my thoughts; say that again.")
     if mood_changed or rt.soul.state.interaction_count % 5 == 0:
@@ -175,37 +190,67 @@ def boot(rt: Runtime) -> str:
     return f"{tier_announcement(rt.cfg.tier)} {greeting}"
 
 
-def main() -> None:
-    setup_logging(DATA_DIR)
-    rt = build_runtime(get_config())
-    inner = InnerLife(
+def run_loop(rt: Runtime, inner: InnerLife) -> None:
+    while True:
+        while not rt.typed.empty():
+            text = rt.typed.get_nowait().strip()
+            if text:
+                inner.set_busy(True)
+                process_utterance(rt, text, force=True)
+                inner.set_busy(False)
+        audio = rt.ear.next_utterance(timeout=1.0)
+        if audio is None:
+            rt.speaker.unload_if_idle()
+            continue
+        text = rt.ear.transcribe(audio)
+        if text:
+            inner.set_busy(True)
+            process_utterance(rt, text)
+            inner.set_busy(False)
+
+
+def _wire_inner_life(rt: Runtime) -> InnerLife:
+    return InnerLife(
         rt.cfg,
         rt.soul,
         rt.memory,
         thinker=lambda prompt: rt.brain.generate(prompt),
         speaker=lambda thought: speak(rt, thought),
     )
-    rt.inner = inner
-    speak(rt, boot(rt))
-    rt.ear.start()
-    inner.start()
-    _log.info("assistant running as %s", rt.identity_store.identity.display_name)
+
+
+def _run_headless(rt: Runtime, inner: InnerLife) -> int:
     try:
-        while True:
-            audio = rt.ear.next_utterance(timeout=1.0)
-            if audio is None:
-                rt.speaker.unload_if_idle()
-                continue
-            text = rt.ear.transcribe(audio)
-            if text:
-                inner.set_busy(True)
-                process_utterance(rt, text)
-                inner.set_busy(False)
+        run_loop(rt, inner)
     except KeyboardInterrupt:
         _log.info("shutting down")
     finally:
         inner.stop()
         rt.ear.stop()
+    return 0
+
+
+def main() -> int:
+    setup_logging(DATA_DIR)
+    rt = build_runtime(get_config())
+    inner = _wire_inner_life(rt)
+    rt.inner = inner
+    headless = "--headless" in sys.argv or os.environ.get("ASSISTANT_HEADLESS") == "1"
+    boot_text = boot(rt)
+    if headless:
+        speak(rt, boot_text)
+        rt.ear.start()
+        inner.start()
+        return _run_headless(rt, inner)
+    try:
+        from ui import run_hud
+    except ImportError:
+        _log.warning("tkinter unavailable; running headless")
+        speak(rt, boot_text)
+        rt.ear.start()
+        inner.start()
+        return _run_headless(rt, inner)
+    return run_hud(rt, inner, run_loop, boot_text)
 
 
 if __name__ == "__main__":

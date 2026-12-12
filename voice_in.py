@@ -6,6 +6,7 @@ import queue
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -45,6 +46,7 @@ class VoiceIn:
         self.cfg = cfg
         self.wake_words = [word.lower() for word in wake_words]
         self.utterances: queue.Queue[np.ndarray] = queue.Queue()
+        self.level_callback: Callable[[float], None] | None = None
         self._frames: queue.Queue[np.ndarray] = queue.Queue()
         self._pre_buffer: deque[np.ndarray] = deque(
             maxlen=max(1, int(cfg.pre_buffer_seconds / FRAME_SECONDS))
@@ -114,6 +116,8 @@ class VoiceIn:
             self._feed(frame)
 
     def _feed(self, frame: np.ndarray) -> None:
+        if self.level_callback is not None:
+            self.level_callback(rms_energy(frame))
         speech = passes_acoustic_gate(frame, self.cfg)
         if not self._in_speech:
             self._pre_buffer.append(frame)
