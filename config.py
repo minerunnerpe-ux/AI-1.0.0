@@ -55,6 +55,13 @@ class AssistantConfig:
     directed_window_seconds: int = 90
     inner_life_interval_minutes: int = 45
     inner_life_quiet_minutes: int = 20
+    min_speech_rms: float = 0.008
+    min_zero_cross_rate: float = 0.02
+    max_zero_cross_rate: float = 0.45
+    silence_tail_seconds: float = 0.8
+    max_utterance_seconds: float = 15.0
+    tts_fade_ms: int = 15
+    whisper_device: str = "auto"
 
 
 def _total_ram_bytes() -> int:
