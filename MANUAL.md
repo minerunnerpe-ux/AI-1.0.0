@@ -8,23 +8,34 @@ abilities when you ask for something it cannot do yet.
 
 ## Quick start (Windows)
 
-1. Install [Python 3.11+](https://www.python.org/downloads/) (tick "Add to PATH") and
-   [Ollama](https://ollama.com/download). If either is missing when you run the
-   installer, it tells you and offers to open the download page.
-2. Download this folder (green Code button → Download ZIP, then unzip it) and
+1. Download this folder (green Code button → Download ZIP, then unzip it) and
    double-click:
 
 ```bat
 INSTALL.bat
 ```
 
-That single click creates the virtualenv, installs every dependency, downloads the
-right local model for your hardware, registers silent autostart, and launches the
-assistant. After the one-time downloads the assistant is completely offline. The
+That single click is the entire setup. If Python or Ollama are missing, the
+installer downloads and installs both silently by itself — no browser, no
+accounts, nothing else to click (you only need internet for these one-time
+downloads). It then creates the virtualenv, installs every dependency, downloads
+the right local model for your hardware, registers silent autostart, and
+launches the assistant. After that the assistant is completely offline. The
 folder already contains this guide as **MANUAL.pdf**.
 
-3. To start it by hand any day, double-click **START_ASSISTANT.bat** — it runs
+2. To start it by hand any day, double-click **START_ASSISTANT.bat** — it runs
    silently with no console window.
+
+## The HUD
+
+The assistant opens a futuristic J.A.R.V.I.S.-style window: a glowing
+arc-reactor core whose ring pulses with your voice level, rotating gold and
+cyan rings, a radar sweep, and a side panel with its name, state (listening /
+thinking / speaking), mood, energy bar, hardware tier, and a live clock. The
+conversation log sits below, with a text box — you can talk to it out loud or
+just type; both channels are equal. Close the window and it shuts down cleanly.
+If tkinter is unavailable (rare), it falls back to headless mode; you can also
+force headless with `python main.py --headless`.
 
 ## First conversation
 

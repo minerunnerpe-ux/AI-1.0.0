@@ -12,15 +12,46 @@ if not defined PY (
     python -c "import sys" >nul 2>nul && set "PY=python"
 )
 if not defined PY (
-    echo Python 3.11 or newer is required and was not found.
+    if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+        set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+    )
+)
+set "NEEDS_BOOT=0"
+if not defined PY set "NEEDS_BOOT=1"
+where ollama >nul 2>nul || set "NEEDS_BOOT=1"
+if not exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" (
+    if defined NEEDS_BOOT if "%NEEDS_BOOT%"=="0" set "NEEDS_BOOT=1"
+)
+if "%NEEDS_BOOT%"=="1" (
+    echo Missing Python and/or Ollama. Downloading and installing them now.
+    echo No browser needed - this window handles everything, it just takes a while.
     echo.
-    set /p OPENPAGE="Press Enter to open the Python download page, or type S to skip: "
-    if /i not "%OPENPAGE%"=="S" start https://www.python.org/downloads/
-    echo After installing Python, run this file again.
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0bootstrap.ps1"
+    if errorlevel 1 (
+        echo.
+        echo Automatic setup failed ^(check your internet connection^).
+        echo You can also install Python and Ollama manually, then run this again.
+        pause
+        exit /b 1
+    )
+)
+if not defined PY (
+    py -3 -c "import sys" >nul 2>nul && set "PY=py -3"
+    if not defined PY (
+        python -c "import sys" >nul 2>nul && set "PY=python"
+    )
+    if not defined PY (
+        if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+            set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+        )
+    )
+)
+if not defined PY (
+    echo Bootstrap finished but Python still was not found. Run this file again.
     pause
     exit /b 1
 )
-echo Found Python launcher: %PY%
+echo Found Python: %PY%
 echo.
 %PY% setup_windows.py --register --launch
 if errorlevel 1 (
